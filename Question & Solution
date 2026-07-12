@@ -1,0 +1,196 @@
+Ques:-
+
+The DevOps team needs to build a secure, modular multi-tier AWS infrastructure to support a modern cloud-native application stack using Terraform. As part of this requirement, use only allowed AWS services and ensure secure variable usage.
+
+As a member of the Nautilus DevOps Team, your tasks are:
+
+1. Create a DynamoDB Table: Provision a table named nautilus-app-table with minimal configuration.
+
+2. Create an SNS Topic: Set up a topic named nautilus-app-topic for messaging and notifications.
+
+3. Create an SSM Parameter: Store a sensitive configuration value in AWS SSM Parameter Store under the name /nautilus/app/config.
+
+4. Create main.tf file (do not create a separate .tf file) to provision a dynamoDB table, sns-topic and ssm parameter.
+
+5. Use variables.tf file with the following:
+
+	-> KKE_ENVIRONMENT: devEnvironment.
+	-> KKE_DYNAMODB_TABLE_NAME: name of dynamodb table.
+	-> KKE_SNS_TOPIC_NAME: name of the sns topic.
+	-> KKE_SSM_PARAM_NAME: name of the SSM parameter.
+
+6. Create terraform.tfvars to input the name of the variables.
+
+7. Use outputs.tf file to output the following:
+
+	-> kke_dynamodb_table_name: name of the dynamodb table.
+	-> kke_sns_topic_arn: arn of the sns-topic created.
+	-> kke_ssm_parameter_name: name of the ssm parameter created.
+
+
+
+
+Soln:-
+
+Step 1:- Navigate to your Terraform working directory
+
+cd /home/bob/terraform
+
+
+
+Step 2:- Verify the provider.tf file with the following content:
+
+terraform {
+  required_providers {
+    aws = {
+      source = "hashicorp/aws"
+      version = "5.91.0"
+    }
+  }
+}
+
+provider "aws" {
+  region                      = "us-east-1"
+  skip_credentials_validation = true
+  skip_requesting_account_id  = true
+  s3_use_path_style = true
+
+endpoints {
+    ec2            = "http://aws:4566"
+    apigateway     = "http://aws:4566"
+    cloudformation = "http://aws:4566"
+    cloudwatch     = "http://aws:4566"
+    dynamodb       = "http://aws:4566"
+    es             = "http://aws:4566"
+    firehose       = "http://aws:4566"
+    iam            = "http://aws:4566"
+    kinesis        = "http://aws:4566"
+    lambda         = "http://aws:4566"
+    route53        = "http://aws:4566"
+    redshift       = "http://aws:4566"
+    s3             = "http://aws:4566"
+    secretsmanager = "http://aws:4566"
+    ses            = "http://aws:4566"
+    sns            = "http://aws:4566"
+    sqs            = "http://aws:4566"
+    ssm            = "http://aws:4566"
+    stepfunctions  = "http://aws:4566"
+    sts            = "http://aws:4566"
+    rds            = "http://aws:4566"
+  }
+}
+
+
+
+Step 3: Create the "main.tf" file
+
+# DynamoDB Table
+resource "aws_dynamodb_table" "nautilus_app_table" {
+  name           = var.KKE_DYNAMODB_TABLE_NAME
+  billing_mode   = "PAY_PER_REQUEST"
+  hash_key       = "id"
+
+  attribute {
+    name = "id"
+    type = "S"
+  }
+
+  tags = {
+    Environment = var.KKE_ENVIRONMENT
+  }
+}
+
+# SNS Topic
+resource "aws_sns_topic" "nautilus_app_topic" {
+  name = var.KKE_SNS_TOPIC_NAME
+
+  tags = {
+    Environment = var.KKE_ENVIRONMENT
+  }
+}
+
+# SSM Parameter
+resource "aws_ssm_parameter" "nautilus_app_config" {
+  name  = var.KKE_SSM_PARAM_NAME
+  type  = "SecureString"
+  value = "SensitiveConfigValue"   # replace with actual sensitive value or use TF_VAR
+  tags = {
+    Environment = var.KKE_ENVIRONMENT
+  }
+}
+
+
+
+Step 4: Create the "variables.tf" file
+
+variable "KKE_ENVIRONMENT" {
+  description = "Environment for Nautilus app"
+  type        = string
+}
+
+variable "KKE_DYNAMODB_TABLE_NAME" {
+  description = "Name of the DynamoDB table"
+  type        = string
+}
+
+variable "KKE_SNS_TOPIC_NAME" {
+  description = "Name of the SNS topic"
+  type        = string
+}
+
+variable "KKE_SSM_PARAM_NAME" {
+  description = "Name of the SSM parameter"
+  type        = string
+}
+
+
+
+Step 5: Create the "terraform.tfvars" file
+
+KKE_ENVIRONMENT        = "devEnvironment"
+KKE_DYNAMODB_TABLE_NAME = "nautilus-app-table"
+KKE_SNS_TOPIC_NAME      = "nautilus-app-topic"
+KKE_SSM_PARAM_NAME      = "/nautilus/app/config"
+
+
+
+Step 7: Create the "outputs.tf" file
+
+output "kke_dynamodb_table_name" {
+  description = "Name of the DynamoDB table created"
+  value       = aws_dynamodb_table.nautilus_app_table.name
+}
+
+output "kke_sns_topic_arn" {
+  description = "ARN of the SNS topic created"
+  value       = aws_sns_topic.nautilus_app_topic.arn
+}
+
+output "kke_ssm_parameter_name" {
+  description = "Name of the SSM parameter created"
+  value       = aws_ssm_parameter.nautilus_app_config.name
+}
+
+
+
+Step 8: Initialize Terraform in the directory
+	
+terraform init
+
+
+
+Step 9: Check the Terraform Directory for the correct syntax
+
+terraform validate
+
+
+
+Step 10:- Plan the configuration in the directory
+
+terraform plan
+
+
+
+Step 11:- Apply the configuration to create the resources
+
+terraform apply --auto-approve
